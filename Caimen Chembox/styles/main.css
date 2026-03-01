@@ -1,0 +1,630 @@
+/**
+ * Caimen Chembox — main.css
+ * Global layout, topbar, canvas viewport, reaction log, and base theme.
+ * All colour tokens defined here as CSS custom properties.
+ */
+
+/* ── Google Fonts are loaded via index.html <link> tags ────────────────────── */
+
+/* ── Theme tokens ─────────────────────────────────────────────────────────── */
+:root {
+  /* Core palette */
+  --bg-base:       #080b10;
+  --bg-panel:      #0d1117;
+  --bg-surface:    #111820;
+  --bg-surface-2:  #162030;
+  --bg-hover:      #1a2535;
+  --border:        #1e3048;
+  --border-bright: #2a4060;
+
+  /* Accent colours */
+  --accent:        #3dffb0;   /* phosphor green — primary interactive */
+  --accent-dim:    #1a8c60;
+  --accent-glow:   rgba(61, 255, 176, 0.18);
+  --amber:         #ffaa33;   /* warm readout / warning */
+  --amber-dim:     #805520;
+  --red:           #ff4455;
+  --red-dim:       #6a1820;
+  --blue:          #3388ff;
+  --blue-dim:      #153060;
+
+  /* Text */
+  --text-primary:  #c8d8e8;
+  --text-secondary:#6a8aaa;
+  --text-dim:      #3a5060;
+  --text-accent:   #3dffb0;
+
+  /* Fonts */
+  --font-mono:     'Share Tech Mono', 'Courier New', monospace;
+  --font-ui:       'Barlow Condensed', 'Arial Narrow', sans-serif;
+
+  /* Sizing */
+  --topbar-h:      48px;
+  --palette-w:     220px;
+  --inspector-w:   240px;
+  --radius:        4px;
+}
+
+/* ── Reset & base ─────────────────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Scanline overlay — vintage oscilloscope texture */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 3px,
+    rgba(0, 0, 0, 0.12) 3px,
+    rgba(0, 0, 0, 0.12) 4px
+  );
+}
+
+button {
+  font-family: var(--font-ui);
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+input[type="range"] {
+  cursor: pointer;
+  accent-color: var(--accent);
+}
+
+/* ── App shell ────────────────────────────────────────────────────────────── */
+#app {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+
+/* ── Topbar ───────────────────────────────────────────────────────────────── */
+#topbar {
+  flex-shrink: 0;
+  height: var(--topbar-h);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 16px;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 1px 12px rgba(0,0,0,0.5);
+  z-index: 10;
+}
+
+/* Logo */
+#topbar-logo {
+  flex-shrink: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.05em;
+  user-select: none;
+}
+
+.logo-bracket {
+  color: var(--accent);
+  font-size: 18px;
+  line-height: 1;
+}
+
+.logo-name {
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+}
+
+.logo-sub {
+  color: var(--accent);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  opacity: 0.8;
+}
+
+/* Status */
+#topbar-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: 8px;
+}
+
+.status-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 3px 10px 3px 8px;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 6px var(--accent);
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.4; }
+}
+
+.status-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+}
+
+.status-readout {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.status-readout span {
+  color: var(--amber);
+  font-size: 12px;
+}
+
+/* Wave energy readout uses a cyan accent to visually distinguish it from temp */
+#hud-wave-energy #hud-wave-energy-val {
+  color: #5dd8e8;
+}
+
+/* Phase 9.7.5 — Radiation HUD readout — lime green to distinguish from wave (cyan) and temp (amber) */
+#hud-radiation #hud-radiation-val {
+  color: #7fff5f;
+}
+
+/* Controls */
+#topbar-controls {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ctrl-btn {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text-secondary);
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.ctrl-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.ctrl-btn:hover {
+  color: var(--accent);
+  border-color: var(--accent-dim);
+  background: var(--bg-hover);
+}
+
+.ctrl-btn:active {
+  background: var(--bg-surface-2);
+}
+
+/* Active/pressed state — used by zoom toggle and any latching ctrl-btn */
+.ctrl-btn.active {
+  color: var(--accent);
+  border-color: var(--accent-dim);
+  background: rgba(61, 255, 176, 0.07);
+  box-shadow: inset 0 0 8px rgba(61, 255, 176, 0.06);
+}
+
+.ctrl-btn.active:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: rgba(61, 255, 176, 0.12);
+}
+
+/* Thin vertical divider between button groups in the topbar */
+.ctrl-separator {
+  width: 1px;
+  height: 22px;
+  background: var(--border);
+  flex-shrink: 0;
+  margin: 0 2px;
+}
+
+.speed-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 4px;
+}
+
+.ctrl-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-dim);
+  letter-spacing: 0.1em;
+}
+
+.ctrl-readout {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--amber);
+  min-width: 26px;
+  text-align: left;
+}
+
+#speed-slider {
+  width: 80px;
+  height: 3px;
+}
+
+/* ── Workspace ────────────────────────────────────────────────────────────── */
+#workspace {
+  flex: 1;
+  display: grid;
+  grid-template-columns: var(--palette-w) 1fr var(--inspector-w);
+  overflow: hidden;
+}
+
+/* ── Shared panel styles ──────────────────────────────────────────────────── */
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.panel-title {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--text-dim);
+  text-transform: uppercase;
+}
+
+.panel-count {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--accent-dim);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1px 7px;
+}
+
+/* ── Canvas viewport ──────────────────────────────────────────────────────── */
+#canvas-viewport {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #050810;
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+}
+
+#canvas-frame {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at center, #0d1520 0%, #050810 70%);
+}
+
+/* Subtle grid / vignette behind the canvas */
+#canvas-frame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.55) 100%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+#canvas-container {
+  position: relative;
+  display: inline-block;
+  box-shadow:
+    0 0 0 1px var(--border),
+    0 0 40px rgba(61, 255, 176, 0.04),
+    0 8px 48px rgba(0, 0, 0, 0.7);
+}
+
+/* All canvases stack — fx-canvas and glow-canvas sit on top of sim-canvas */
+#sim-canvas,
+#fx-canvas,
+#glow-canvas {
+  display: block;
+  /* CSS 2× scale — 300×200 grid → 600×400 display pixels */
+  width: 600px;
+  height: 400px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+#fx-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+/* Phase 9.7.7c — radiation glow overlay; on top of fx-canvas, below no pointer events */
+#glow-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+/* ── Zoom toggle ──────────────────────────────────────────────────────────── */
+
+/* btn-zoom shows expand icon by default, compress icon when active */
+#btn-zoom .zoom-icon-compress { display: none; }
+#btn-zoom.active .zoom-icon-expand   { display: none; }
+#btn-zoom.active .zoom-icon-compress { display: block; }
+
+/*
+ * 1.75× zoom — purely CSS, no JS grid changes needed.
+ *
+ * #canvas-frame switches to overflow:auto when zoomed so the auto-centre
+ * scroll in main.js can position the canvas. The canvas is centred via
+ * flex on the inner container — no drag-to-pan, just a fixed centred view.
+ * getBoundingClientRect() in Tools.js reads the live rendered size so
+ * coordinate mapping stays correct automatically at any zoom level.
+ */
+#canvas-frame.zoomed {
+  overflow: auto;
+  /* Custom scrollbar to match the dark theme */
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+#canvas-frame.zoomed::-webkit-scrollbar        { width: 6px; height: 6px; }
+#canvas-frame.zoomed::-webkit-scrollbar-track  { background: transparent; }
+#canvas-frame.zoomed::-webkit-scrollbar-thumb  { background: var(--border); border-radius: 3px; }
+
+/* Scale both canvases to 1050×700 display at 1.75× zoom */
+#canvas-container.zoomed #sim-canvas,
+#canvas-container.zoomed #fx-canvas,
+#canvas-container.zoomed #glow-canvas {
+  width: 1050px;
+  height: 700px;
+}
+
+/* Coordinate readout in canvas corner */
+#canvas-coords {
+  position: absolute;
+  bottom: 8px;
+  right: 10px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-dim);
+  letter-spacing: 0.08em;
+  z-index: 5;
+  pointer-events: none;
+}
+
+#canvas-coords span {
+  color: var(--text-secondary);
+}
+
+/* ── Reaction Log ─────────────────────────────────────────────────────────── */
+#reaction-log {
+  flex-shrink: 0;
+  height: 120px;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border);
+  background: var(--bg-panel);
+  overflow: hidden;
+}
+
+#reaction-log .panel-header {
+  flex-shrink: 0;
+}
+
+.log-clear-btn {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--text-dim);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 2px 8px;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.log-clear-btn:hover {
+  color: var(--red);
+  border-color: var(--red-dim);
+}
+
+#reaction-log-entries {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px 12px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+#reaction-log-entries::-webkit-scrollbar { width: 4px; }
+#reaction-log-entries::-webkit-scrollbar-track { background: transparent; }
+#reaction-log-entries::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.log-placeholder {
+  color: var(--text-dim);
+  font-size: 12px;
+  font-family: var(--font-mono);
+  padding: 8px 0;
+}
+
+/* Log entries injected by ReactionLog.js */
+.log-entry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.1s;
+}
+
+.log-entry:last-child { border-bottom: none; }
+
+.log-entry:hover { color: var(--text-primary); }
+
+.log-entry-equation {
+  flex: 1;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.log-entry-badge {
+  font-size: 9px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.08em;
+  padding: 1px 6px;
+  border-radius: 3px;
+  border: 1px solid;
+  flex-shrink: 0;
+}
+
+.log-entry-badge.exothermic  { color: var(--amber); border-color: var(--amber-dim); background: rgba(255,170,51,0.08); }
+.log-entry-badge.endothermic { color: var(--blue);  border-color: var(--blue-dim);  background: rgba(51,136,255,0.08); }
+
+.log-entry-count {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--accent-dim);
+  min-width: 20px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+/* Selected entry — highlighted when user clicks it to open Inspector edu panel */
+.log-entry.selected {
+  background: var(--bg-surface-2);
+}
+
+.log-entry.selected .log-entry-equation {
+  color: var(--accent);
+}
+
+/* Bump animation — fires when a deduped reaction fires again */
+@keyframes log-entry-bump {
+  0%   { background: rgba(61, 255, 176, 0.12); }
+  100% { background: transparent; }
+}
+
+.log-entry-bump {
+  animation: log-entry-bump 0.4s ease-out forwards;
+}
+
+/* ── Scrollbar global ─────────────────────────────────────────────────────── */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+/* ── Phase 7.8: View-mode buttons ─────────────────────────────────────────── */
+.view-mode-group {
+  display: flex;
+  gap: 4px;
+  padding: 6px 8px;
+  background: var(--bg-panel);
+  border-top: 1px solid var(--border);
+}
+
+.view-btn {
+  flex: 1;
+  padding: 5px 8px;
+  background: var(--bg-base);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  color: var(--text-muted);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.view-btn:hover {
+  border-color: var(--text-muted);
+  color: var(--text-primary);
+}
+
+/* NORM active — green accent */
+.view-btn[data-view="norm"].active {
+  background: rgba(61, 255, 176, 0.12);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* HEAT active — amber */
+.view-btn[data-view="heat"].active {
+  background: rgba(255, 154, 60, 0.12);
+  border-color: #ff9a3c;
+  color: #ff9a3c;
+}
+
+/* PRES active — blue */
+.view-btn[data-view="pres"].active {
+  background: rgba(74, 176, 255, 0.12);
+  border-color: #4ab0ff;
+  color: #4ab0ff;
+}
+
+/* RAD active — lime green (matches HUD radiation readout #7fff5f) */
+.view-btn[data-view="rad"].active {
+  background: rgba(127, 255, 95, 0.12);
+  border-color: #7fff5f;
+  color: #7fff5f;
+}

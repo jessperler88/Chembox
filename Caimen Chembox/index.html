@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Caimen Chembox</title>
+
+  <!-- Google Fonts: Share Tech Mono (readouts) + Barlow Condensed (labels) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow+Condensed:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles/main.css" />
+  <link rel="stylesheet" href="styles/palette.css" />
+  <link rel="stylesheet" href="styles/inspector.css" />
+</head>
+<body>
+
+  <div id="app">
+
+    <!-- ── Top Bar ─────────────────────────────────────────────────── -->
+    <header id="topbar">
+      <div id="topbar-logo">
+        <span class="logo-bracket">[</span>
+        <span class="logo-name">CAIMEN</span>
+        <span class="logo-sub">CHEMBOX</span>
+        <span class="logo-bracket">]</span>
+      </div>
+      <div id="topbar-status">
+        <span class="status-pill" id="status-running">
+          <span class="status-dot"></span>
+          <span class="status-label">RUNNING</span>
+        </span>
+        <span class="status-readout" id="hud-tick">TICK <span id="hud-tick-val">0</span></span>
+        <span class="status-readout" id="hud-temp">TEMP <span id="hud-temp-val">—</span>°C</span>
+        <span class="status-readout" id="hud-cell">CELL <span id="hud-cell-val">—</span></span>
+        <span class="status-readout" id="hud-wave-energy">WAVE <span id="hud-wave-energy-val">—</span></span>
+        <span class="status-readout" id="hud-radiation">RAD <span id="hud-radiation-val">—</span></span>
+      </div>
+      <div id="topbar-controls">
+        <button class="ctrl-btn" id="btn-pause" title="Pause / Resume">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="3" y="2" width="3.5" height="12" rx="0.5"/>
+            <rect x="9.5" y="2" width="3.5" height="12" rx="0.5"/>
+          </svg>
+        </button>
+        <button class="ctrl-btn" id="btn-step" title="Step one tick">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <polygon points="3,2 13,8 3,14"/>
+            <line x1="13" y1="2" x2="13" y2="14"/>
+          </svg>
+        </button>
+        <button class="ctrl-btn" id="btn-clear" title="Clear grid">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <polyline points="2,4 14,4"/>
+            <path d="M5,4V2h6v2"/>
+            <rect x="3" y="4" width="10" height="10" rx="1"/>
+            <line x1="6" y1="7" x2="6" y2="11"/>
+            <line x1="10" y1="7" x2="10" y2="11"/>
+          </svg>
+        </button>
+
+        <!-- Zoom toggle — CSS 2× scale of the canvas viewport -->
+        <div class="ctrl-separator"></div>
+        <button class="ctrl-btn" id="btn-zoom" title="2× Zoom" aria-pressed="false">
+          <!-- Expand icon (shown at 1×) -->
+          <svg class="zoom-icon-expand" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <polyline points="2,6 2,2 6,2"/>
+            <polyline points="10,2 14,2 14,6"/>
+            <polyline points="14,10 14,14 10,14"/>
+            <polyline points="6,14 2,14 2,10"/>
+          </svg>
+          <!-- Compress icon (shown at 2×) -->
+          <svg class="zoom-icon-compress" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <polyline points="6,2 6,6 2,6"/>
+            <polyline points="10,6 14,6 14,2"/>
+            <polyline points="14,10 10,10 10,14"/>
+            <polyline points="2,10 6,10 6,14"/>
+          </svg>
+        </button>
+        <span class="ctrl-readout" id="zoom-label">1×</span>
+
+        <div class="ctrl-separator"></div>
+        <div class="speed-control">
+          <label class="ctrl-label" for="speed-slider">SPEED</label>
+          <input type="range" id="speed-slider" min="0.25" max="4" step="0.25" value="1" />
+          <span class="ctrl-readout" id="speed-val">1×</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ── Main Workspace ─────────────────────────────────────────── -->
+    <main id="workspace">
+
+      <!-- Left: Material Palette -->
+      <aside id="palette-panel">
+        <div class="panel-header">
+          <span class="panel-title">MATERIALS</span>
+          <span class="panel-count" id="palette-count">0</span>
+        </div>
+
+        <div class="palette-search">
+          <input type="text" id="palette-search-input" placeholder="SEARCH…" autocomplete="off" />
+        </div>
+
+        <!-- Category groups injected here by Palette.js -->
+        <div id="palette-categories"></div>
+
+        <!-- Tool strip at the bottom of the palette -->
+        <div class="tool-strip">
+          <div class="tool-strip-label">TOOLS</div>
+          <div class="tool-strip-buttons">
+            <button class="tool-btn active" data-tool="brush" title="Brush">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
+                <path d="M10 2 L14 6 L6 14 Q3 14 3 11 Z"/>
+                <line x1="8" y1="4" x2="12" y2="8"/>
+              </svg>
+              <span>BRUSH</span>
+            </button>
+            <button class="tool-btn" data-tool="erase" title="Erase">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
+                <path d="M3 13 L11 5 L14 8 L7 14 Z"/>
+                <line x1="2" y1="14" x2="14" y2="14"/>
+              </svg>
+              <span>ERASE</span>
+            </button>
+            <button class="tool-btn" data-tool="heat" title="Heat Gun">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
+                <path d="M8 14 Q8 10 5 8 Q3 7 3 5 Q3 2 8 2 Q13 2 13 5 Q13 7 11 8 Q8 10 8 14Z"/>
+                <line x1="6" y1="11" x2="10" y2="11"/>
+              </svg>
+              <span>HEAT</span>
+            </button>
+            <button class="tool-btn" data-tool="probe" title="Probe">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
+                <circle cx="8" cy="4" r="2.5"/>
+                <line x1="8" y1="6.5" x2="8" y2="14"/>
+                <line x1="5" y1="10" x2="11" y2="10"/>
+              </svg>
+              <span>PROBE</span>
+            </button>
+            <button class="tool-btn" data-tool="plasma" title="Plasma Tool">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
+                <path d="M5 13 Q2 9 5 6 Q5 9 7 8 Q6 5 8 2 Q10 5 11 7 Q13 6 13 9 Q11 13 8 14 Q6 14 5 13Z"/>
+                <line x1="3" y1="5" x2="5" y2="3" opacity="0.6"/>
+                <line x1="11" y1="3" x2="13" y2="5" opacity="0.6"/>
+              </svg>
+              <span>PLASMA</span>
+            </button>
+            <button class="tool-btn" data-tool="blast" title="Blast Wave">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
+                <circle cx="8" cy="8" r="2.5"/>
+                <line x1="8" y1="1"  x2="8"  y2="4"/>
+                <line x1="8" y1="12" x2="8"  y2="15"/>
+                <line x1="1" y1="8"  x2="4"  y2="8"/>
+                <line x1="12" y1="8" x2="15" y2="8"/>
+                <line x1="3" y1="3"  x2="5.1" y2="5.1"/>
+                <line x1="10.9" y1="10.9" x2="13" y2="13"/>
+                <line x1="13" y1="3"  x2="10.9" y2="5.1"/>
+                <line x1="5.1" y1="10.9" x2="3" y2="13"/>
+              </svg>
+              <span>BLAST</span>
+            </button>
+          </div>
+          <div class="brush-size-row">
+            <span class="ctrl-label">SIZE</span>
+            <input type="range" id="brush-size" min="1" max="10" value="3" />
+            <span class="ctrl-readout" id="brush-size-val">3</span>
+          </div>
+          <div class="brush-size-row" id="blast-power-row">
+            <span class="ctrl-label">PWR</span>
+            <input type="range" id="blast-power" min="5" max="171" value="80" />
+            <span class="ctrl-readout" id="blast-power-val">56 MPa</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Centre: Canvas viewport -->
+      <section id="canvas-viewport">
+        <div id="canvas-frame">
+          <div id="canvas-container">
+            <!-- Simulation grid canvas — written to via ImageData -->
+            <canvas id="sim-canvas" width="300" height="200"></canvas>
+            <!-- Effects overlay — purely cosmetic, pointer-events off -->
+            <canvas id="fx-canvas"  width="300" height="200"></canvas>
+            <!-- Radiation glow overlay — Phase 9.7.7c, CSS blur, pointer-events off -->
+            <canvas id="glow-canvas" width="300" height="200"></canvas>
+          </div>
+          <!-- Corner coordinate readout -->
+          <div id="canvas-coords">X:<span id="coord-x">—</span> Y:<span id="coord-y">—</span></div>
+        </div>
+
+        <!-- View-mode selector — Phase 7.8 -->
+        <div class="view-mode-group" id="view-mode-group">
+          <button class="view-btn active" data-view="norm"  title="Normal view">NORM</button>
+          <button class="view-btn"        data-view="heat"  title="Heat map">HEAT</button>
+          <button class="view-btn"        data-view="pres"  title="Pressure map">PRES</button>
+          <button class="view-btn"        data-view="rad"   title="Radiation flux map">RAD</button>
+        </div>
+
+        <!-- Reaction Log sits below canvas -->
+        <div id="reaction-log">
+          <div class="panel-header">
+            <span class="panel-title">REACTION LOG</span>
+            <button class="log-clear-btn" id="log-clear">CLR</button>
+          </div>
+          <div id="reaction-log-entries">
+            <div class="log-placeholder">No reactions observed yet. Place materials and watch them interact.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Inspector Panel -->
+      <aside id="inspector-panel">
+        <div class="panel-header">
+          <span class="panel-title">INSPECTOR</span>
+          <!-- Shown by Inspector.js when education panel is open -->
+          <button class="inspector-back-btn" id="insp-back" hidden>← BACK</button>
+        </div>
+
+        <div id="inspector-idle">
+          <div class="inspector-idle-icon">
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="24" cy="24" r="20"/>
+              <circle cx="24" cy="24" r="8"/>
+              <line x1="24" y1="4" x2="24" y2="16"/>
+              <line x1="24" y1="32" x2="24" y2="44"/>
+              <line x1="4" y1="24" x2="16" y2="24"/>
+              <line x1="32" y1="24" x2="44" y2="24"/>
+            </svg>
+          </div>
+          <p class="inspector-idle-text">Select the Probe tool and click a cell to inspect it.</p>
+        </div>
+
+        <!-- Populated by Inspector.js on cell probe -->
+        <div id="inspector-content" hidden>
+          <div class="inspector-material-header">
+            <div class="inspector-colour-swatch" id="insp-swatch"></div>
+            <div>
+              <div class="inspector-material-name" id="insp-name">—</div>
+              <div class="inspector-material-formula" id="insp-formula">—</div>
+            </div>
+          </div>
+
+          <div class="inspector-data-grid">
+            <div class="data-row">
+              <span class="data-key">CATEGORY</span>
+              <span class="data-val" id="insp-category">—</span>
+            </div>
+            <div class="data-row">
+              <span class="data-key">STATE</span>
+              <span class="data-val" id="insp-state">—</span>
+            </div>
+            <div class="data-row">
+              <span class="data-key">TEMPERATURE</span>
+              <span class="data-val" id="insp-temp">—</span>
+            </div>
+            <div class="data-row">
+              <span class="data-key">DENSITY</span>
+              <span class="data-val" id="insp-density">—</span>
+            </div>
+            <div class="data-row">
+              <span class="data-key">CONCENTRATION</span>
+              <span class="data-val" id="insp-conc">—</span>
+            </div>
+          </div>
+
+          <div class="inspector-section-label">DESCRIPTION</div>
+          <div class="inspector-description" id="insp-desc">—</div>
+
+          <div class="inspector-section-label">REACTIONS POSSIBLE</div>
+          <div class="inspector-reactions" id="insp-reactions">
+            <!-- Injected by Inspector.js -->
+          </div>
+        </div>
+
+        <!-- Education panel — shown after a reaction is clicked in log -->
+        <div id="education-panel" hidden>
+          <div class="inspector-section-label">REACTION DETAIL</div>
+          <div class="edu-equation" id="edu-equation">—</div>
+          <div class="inspector-data-grid">
+            <div class="data-row">
+              <span class="data-key">TYPE</span>
+              <span class="data-val" id="edu-type">—</span>
+            </div>
+            <div class="data-row">
+              <span class="data-key">ENERGY</span>
+              <span class="data-val" id="edu-energy">—</span>
+            </div>
+          </div>
+          <div class="inspector-section-label">OBSERVATIONS</div>
+          <div class="inspector-description" id="edu-observations">—</div>
+        </div>
+      </aside>
+
+    </main>
+
+  </div><!-- /#app -->
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

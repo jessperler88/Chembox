@@ -1,0 +1,299 @@
+/**
+ * Caimen Chembox — palette.css
+ * Left panel: material categories, material buttons, tool strip.
+ */
+
+/* ── Palette panel ────────────────────────────────────────────────────────── */
+#palette-panel {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-panel);
+  overflow: hidden;
+  border-right: 1px solid var(--border);
+}
+
+/* ── Search bar ───────────────────────────────────────────────────────────── */
+.palette-search {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+#palette-search-input {
+  width: 100%;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  padding: 5px 9px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+#palette-search-input::placeholder {
+  color: var(--text-dim);
+}
+
+#palette-search-input:focus {
+  border-color: var(--accent-dim);
+}
+
+/* ── Category scroll area ─────────────────────────────────────────────────── */
+#palette-categories {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+#palette-categories::-webkit-scrollbar { width: 4px; }
+#palette-categories::-webkit-scrollbar-track { background: transparent; }
+#palette-categories::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+/* ── Category group ───────────────────────────────────────────────────────── */
+.palette-category {
+  border-bottom: 1px solid var(--border);
+}
+
+.palette-category:last-child {
+  border-bottom: none;
+}
+
+.palette-category-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.12s;
+}
+
+.palette-category-header:hover {
+  background: var(--bg-hover);
+}
+
+.palette-category-name {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  color: var(--text-dim);
+  text-transform: uppercase;
+}
+
+.palette-category-chevron {
+  font-size: 12px;
+  color: var(--text-dim);
+  transition: transform 0.2s;
+}
+
+.palette-category.collapsed .palette-category-chevron {
+  transform: rotate(-90deg);
+}
+
+.palette-category-items {
+  overflow: hidden;
+}
+
+.palette-category.collapsed .palette-category-items {
+  display: none;
+}
+
+/* ── Material button ──────────────────────────────────────────────────────── */
+.material-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: none;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.12s;
+  position: relative;
+}
+
+.material-btn:hover {
+  background: var(--bg-hover);
+}
+
+.material-btn.active {
+  background: var(--bg-surface-2);
+}
+
+.material-btn.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 6px var(--accent);
+}
+
+.material-btn.hidden {
+  display: none;
+}
+
+/* Colour swatch dot */
+.material-swatch {
+  flex-shrink: 0;
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  display: block;
+}
+
+/* Name + formula block */
+.material-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.material-display-name {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.3;
+}
+
+.material-btn:hover .material-display-name,
+.material-btn.active .material-display-name {
+  color: var(--accent);
+}
+
+.material-formula {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+}
+
+/* State badge */
+.material-state {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid;
+}
+
+.material-state.solid {
+  color: var(--text-dim);
+  border-color: var(--border);
+  background: transparent;
+}
+
+.material-state.liquid {
+  color: #55aaff;
+  border-color: #1a3a60;
+  background: rgba(51, 136, 255, 0.08);
+}
+
+.material-state.gas {
+  color: var(--accent-dim);
+  border-color: #0d3020;
+  background: rgba(61, 255, 176, 0.06);
+}
+
+/* ── Tool strip ───────────────────────────────────────────────────────────── */
+.tool-strip {
+  flex-shrink: 0;
+  border-top: 1px solid var(--border);
+  padding: 8px 10px;
+  background: var(--bg-panel);
+}
+
+.tool-strip-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+
+.tool-strip-buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+  gap: 5px;
+  margin-bottom: 8px;
+}
+
+.tool-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 7px 4px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.tool-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.tool-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--border-bright);
+  background: var(--bg-hover);
+}
+
+.tool-btn.active {
+  color: var(--accent);
+  border-color: var(--accent-dim);
+  background: rgba(61, 255, 176, 0.06);
+  box-shadow: inset 0 0 8px rgba(61, 255, 176, 0.05);
+}
+
+/* Brush size row */
+.brush-size-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-top: 4px;
+}
+
+#brush-size {
+  flex: 1;
+  height: 3px;
+}
+
+/* Blast power row — hidden until blast tool is selected */
+#blast-power-row {
+  display: none;
+}
+#blast-power-row.visible {
+  display: flex;
+}
+
+#blast-power {
+  flex: 1;
+  height: 3px;
+  accent-color: var(--orange, #e8832a);
+}
